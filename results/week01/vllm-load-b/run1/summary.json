@@ -1,0 +1,35 @@
+{
+  "run_dir": "results/week01/vllm-load-b/run1",
+  "requests": {
+    "total_requests": 96,
+    "ok_count": 96,
+    "error_count": 0,
+    "wall_time_s": 71.741,
+    "total_prompt_tokens": 158926,
+    "total_completion_tokens": 12288,
+    "output_tok_per_s": 171.28,
+    "total_tok_per_s": 2386.55,
+    "ttft_p50_ms": 3075.21,
+    "ttft_p95_ms": 8522.21,
+    "ttft_p99_ms": 10520.21,
+    "tpot_p50_ms": 88.96,
+    "tpot_p95_ms": 100.16,
+    "tpot_p99_ms": 122.3,
+    "e2e_p50_ms": 14294.06,
+    "e2e_p99_ms": 26212.17,
+    "prompt_tokens_min": 1356,
+    "prompt_tokens_p50": 1471.5,
+    "prompt_tokens_max": 2985
+  },
+  "metrics": {
+    "num_snapshots": 37,
+    "failed_scrapes": 0,
+    "kv_cache_usage_peak": 0.9941,
+    "num_requests_running_peak": 19.0,
+    "num_requests_waiting_peak": 15.0,
+    "prefix_cache_queries_delta": 158926.0,
+    "prefix_cache_hits_delta": 0.0,
+    "prefix_cache_hit_rate": 0.0,
+    "num_preemptions_delta": 7.0
+  }
+}

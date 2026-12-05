@@ -1,0 +1,46 @@
+{
+  "experiment_dir": "results/week01/vllm-load-b",
+  "num_runs": 3,
+  "stats": {
+    "output_tok_per_s": {
+      "median": 171.95,
+      "min": 171.28,
+      "max": 171.97
+    },
+    "ttft_p50_ms": {
+      "median": 3108.22,
+      "min": 3075.21,
+      "max": 3170.54
+    },
+    "ttft_p99_ms": {
+      "median": 10451.48,
+      "min": 10449.31,
+      "max": 10520.21
+    },
+    "tpot_p50_ms": {
+      "median": 88.81,
+      "min": 88.75,
+      "max": 88.96
+    },
+    "tpot_p99_ms": {
+      "median": 119.87,
+      "min": 119.14,
+      "max": 122.3
+    },
+    "kv_cache_usage_peak": {
+      "median": 0.998,
+      "min": 0.9941,
+      "max": 0.998
+    },
+    "prefix_cache_hit_rate": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "num_preemptions_delta": {
+      "median": 7.0,
+      "min": 7.0,
+      "max": 9.0
+    }
+  }
+}

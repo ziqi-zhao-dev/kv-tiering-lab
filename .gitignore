@@ -1,0 +1,49 @@
+# ============================================================
+# 1. Public / Private Isolation Guardrails (NEVER commit private docs)
+# ============================================================
+notes/
+ip-check.md
+jobs-tracker*
+jd_analysis.md
+market_check.md
+work-retrospective.md
+upstream-candidates.md
+interview/
+weekly-reviews/
+HANDOVER.md
+AGENTS.md
+CLAUDE.md
+v2_*.md
+docker/.env
+
+# ============================================================
+# 2. Large Model Weights, Raw Profiling Binaries & Scratch Data
+# ============================================================
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.nsys-rep
+*.sqlite
+*.ncu-rep
+*.qdrep
+data/raw/
+
+# ============================================================
+# 3. Python / C++ / Build / OS Artifacts
+# ============================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+build/
+*.o
+*.so
+*.a
+*.out
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

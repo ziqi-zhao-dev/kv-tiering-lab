@@ -1,0 +1,47 @@
+=== 1. nvidia-smi PCIe summary ===
+index, name, pci.bus_id, pcie.link.gen.current, pcie.link.gen.max, pcie.link.width.current, pcie.link.width.max
+0, NVIDIA GeForce RTX 4060 Ti, 00000000:01:00.0, 1, 4, 8, 8
+
+=== 2. nvidia-smi -q -d PCIE ===
+Failed to parse --display/-d flags
+
+=== 3. lspci LnkCap / LnkSta (01:00.0) ===
+		LnkCap:	Port #0, Speed 16GT/s, Width x8, ASPM L1, Exit Latency L1 <4us
+		LnkSta:	Speed 2.5GT/s (downgraded), Width x8
+		LnkCap2: Supported Link Speeds: 2.5-16GT/s, Crosslink- Retimer+ 2Retimers+ DRS-
+		LnkSta2: Current De-emphasis Level: -6dB, EqualizationComplete+ EqualizationPhase1+
+
+=== 4. nvidia-smi topo -m ===
+	[4mGPU0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	0-19	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+=== 5. lspci -tv ===
+-[0000:00]-+-00.0  Intel Corporation 12th Gen Core Processor Host Bridge/DRAM Registers
+           +-01.0-[01]--+-00.0  NVIDIA Corporation AD106 [GeForce RTX 4060 Ti]
+           |            \-00.1  NVIDIA Corporation Device 22bd
+           +-06.0-[02]----00.0  Yangtze Memory Technologies Co.,Ltd ZHITAI TiPlus7100
+           +-14.0  Intel Corporation Raptor Lake USB 3.2 Gen 2x2 (20 Gb/s) XHCI Host Controller
+           +-14.2  Intel Corporation Raptor Lake-S PCH Shared SRAM
+           +-14.3  Intel Corporation Raptor Lake-S PCH CNVi WiFi
+           +-15.0  Intel Corporation Raptor Lake Serial IO I2C Host Controller #0
+           +-16.0  Intel Corporation Raptor Lake CSME HECI #1
+           +-17.0  Intel Corporation Raptor Lake SATA AHCI Controller
+           +-1a.0-[03]----00.0  MAXIO Technology (Hangzhou) Ltd. NVMe SSD Controller MAP1202 (DRAM-less)
+           +-1c.0-[04]----00.0  Realtek Semiconductor Co., Ltd. RTL8125 2.5GbE Controller
+           +-1c.4-[05]----00.0  MAXIO Technology (Hangzhou) Ltd. NVMe SSD Controller MAP1202 (DRAM-less)
+           +-1d.0-[06]----00.0  Shenzhen Unionmemory Information System Ltd. RPEYJ1T24MKN2QWY PCIe 4.0 NVMe SSD 1024GB (DRAM-less)
+           +-1f.0  Intel Corporation Raptor Lake LPC/eSPI Controller
+           +-1f.3  Intel Corporation Raptor Lake High Definition Audio Controller
+           +-1f.4  Intel Corporation Raptor Lake-S PCH SMBus Controller
+           \-1f.5  Intel Corporation Raptor Lake SPI (flash) Controller
+RmProfilingAdminOnly: 0

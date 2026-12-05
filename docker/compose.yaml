@@ -1,0 +1,94 @@
+# Modern Docker Compose v2 specification (no legacy `version:` key or `runtime: nvidia`)
+# Usage examples (run inside `docker/` after `cp .env.example .env`):
+#   docker compose --profile vllm up -d
+#   docker compose --profile sglang up -d
+#   docker compose --profile diag run --rm diag bash
+
+x-gpu-common: &gpu-common
+  ipc: host
+  ulimits:
+    memlock: -1
+    stack: 67108864
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  vllm:
+    <<: *gpu-common
+    profiles: ["vllm"]
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.34.0}
+    container_name: kvlab-vllm
+    ports:
+      - "${VLLM_PORT:-8000}:8000"
+    volumes:
+      - ${HF_CACHE_DIR:-~/.cache/huggingface}:/root/.cache/huggingface
+      - ..:/workspace
+    environment:
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
+      - TRANSFORMERS_OFFLINE=${TRANSFORMERS_OFFLINE:-1}
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+    # Verified vLLM CLI: explicit --kv-cache-memory-bytes overrides --gpu-memory-utilization
+    command:
+      - --model
+      - ${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct-AWQ}
+      - --gpu-memory-utilization
+      - "0.7"
+      - --kv-cache-memory-bytes
+      - "${VLLM_KV_CACHE_MEMORY_BYTES:-1879048192}"
+      - --max-model-len
+      - "${VLLM_MAX_MODEL_LEN:-4096}"
+
+  sglang:
+    <<: *gpu-common
+    profiles: ["sglang"]
+    # [未核实] W2-3 锁定具体 cu130 tag 后更新 .env；W2-3 实操前用 `--help` 核验全部 CLI 参数
+    image: ${SGLANG_IMAGE:-lmsysorg/sglang:latest-cu130}
+    container_name: kvlab-sglang
+    # Required for W6/W12 Mooncake UringFile (io_uring) inside Docker
+    security_opt:
+      - seccomp:unconfined
+    ports:
+      - "${SGLANG_PORT:-30000}:30000"
+    volumes:
+      - ${HF_CACHE_DIR:-~/.cache/huggingface}:/root/.cache/huggingface
+      - ..:/workspace
+    environment:
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
+      - TRANSFORMERS_OFFLINE=${TRANSFORMERS_OFFLINE:-1}
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+    # [未核实] W2-3 启动前须核对锁定镜像的 python3 -m sglang.launch_server --help
+    command:
+      - python3
+      - -m
+      - sglang.launch_server
+      - --model-path
+      - ${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct-AWQ}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "30000"
+      - --max-total-tokens
+      - "${SGLANG_MAX_TOTAL_TOKENS:-32768}"
+
+  diag:
+    <<: *gpu-common
+    profiles: ["diag"]
+    # [未核实] W1-DIAG 根据本机是否安装宿主机 CUDA Toolkit 选择 -devel 镜像或挂载 /usr/local/cuda
+    image: ${DIAG_IMAGE:-nvidia/cuda:13.0.0-devel-ubuntu24.04}
+    container_name: kvlab-diag
+    # SYS_ADMIN is mandatory for Nsight Compute (ncu) GPU Performance Counters (W9-W11)
+    cap_add:
+      - SYS_ADMIN
+    # seccomp=unconfined enables io_uring / perf syscalls for W12 storage diagnostics
+    security_opt:
+      - seccomp:unconfined
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    stdin_open: true
+    tty: true

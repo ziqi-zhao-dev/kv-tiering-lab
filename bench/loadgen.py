@@ -377,6 +377,7 @@ def send_streaming_completion(
     t_first_token: Optional[float] = None
     prompt_tokens: Optional[int] = None
     completion_tokens: Optional[int] = None
+    cached_tokens: Optional[int] = None
     chunk_tokens_fallback = 0
     finish_reason: Optional[str] = None
     error_msg: Optional[str] = None
@@ -423,6 +424,11 @@ def send_streaming_completion(
                         prompt_tokens = int(usage["prompt_tokens"])
                     if usage.get("completion_tokens") is not None:
                         completion_tokens = int(usage["completion_tokens"])
+                    details = usage.get("prompt_tokens_details")
+                    if isinstance(details, dict) and details.get("cached_tokens") is not None:
+                        cached_tokens = int(details["cached_tokens"])
+                    elif usage.get("cached_tokens") is not None:
+                        cached_tokens = int(usage["cached_tokens"])
     except Exception as exc:  # noqa: BLE001
         error_msg = f"{type(exc).__name__}: {exc}"
     finally:
@@ -448,6 +454,7 @@ def send_streaming_completion(
         "prompt_sha256": spec.prompt_sha256,
         "est_prompt_tokens": spec.est_prompt_tokens,
         "prompt_tokens": prompt_tokens,
+        "cached_tokens": cached_tokens,
         "completion_tokens": completion_tokens,
         "ttft_ms": round(ttft_ms, 3) if ttft_ms is not None else None,
         "tpot_ms": round(tpot_ms, 3) if tpot_ms is not None else None,

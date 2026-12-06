@@ -1,6 +1,6 @@
 # Environment & Container Baseline (Stage 1)
 
-- **Recorded Date**: 2026-11-22 (verified W0-2 smoke test)
+- **Recorded Date**: 2026-11-22 (W0-2 vLLM V1 smoke PASS); updated 2026-12-06 (W2-3 SGLang v1.0.0 preflight & smoke PASS)
 - **Host Machine**: Ubuntu 24.04.1 LTS (i7-12700K, 64 GB DDR5, RTX 4060 Ti 16 GB)
 - **Status**: Smoke test PASSED
 
@@ -26,7 +26,10 @@ Toolkit: nvidia-container-cli NVRM 580.178.04 / CUDA 13.0 (PCI Bus 00000000:01:0
 - **Image ID / Digest**: `20fdb089454a` / `sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1`
 - **Container PyTorch**: `2.14.0+cu130`
 - **Container CUDA Runtime**: `13.0`
-- **SGLang Image Tag**: `[TBD in W2-3: lmsysorg/sglang:*-cu130]`
+- **SGLang Image Tag**: `lmsysorg/sglang:v1.0.0-cu130`
+- **SGLang Image ID / Digest**: `02dea624d027` / `sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97`
+- **SGLang Container Stack**: `sglang 1.0.0` / `PyTorch 2.14.1+cu130` / `CUDA 13.0` (`13.0.3` base) / `FlashInfer 0.7.4`
+- **SGLang Container Profiling Tools**: `nvcc` (`/usr/local/cuda/bin/nvcc`), `nsys` (`/usr/local/bin/nsys`, `2026.4.1.191-264138605071v0`), `ncu` (`/usr/local/cuda/bin/ncu`)
 
 ---
 
@@ -99,14 +102,20 @@ curl http://localhost:8000/v1/completions \
 }
 ```
 
+### 3.4 W2-3 SGLang v1.0.0 Preflight & Smoke Evidence (2026-12-06)
+
+- **Equal-Token Cap Verification (`--max-total-tokens 32768` + `--mem-fraction-static 0.75`)**: Zero conflict in SGLang `1.0.0` (`srt/mem_cache/kv_cache_configurator.py:513-516` takes `min(capacity, max_total_tokens)`). Startup log & `/metrics` both confirmed exact `max_total_num_tokens=32768` (`kv_cache_memory_usage_gb=1.750 GiB`, `page_size=1`, `num_pages=32768`, `context_len=4096`).
+- **Active Engine Stack**: `quantization=awq_marlin`, `attention_backend=flashinfer`, `chunked_prefill_size=2048`, `UnifiedRadixCache` (`RustUnifiedTreeCore`), `disable_overlap_schedule=False`, prefill CUDA graph (42 shapes, `0.53 GiB`) + decode CUDA graph (`bs=[1,2,4,8]`, `0.06 GiB`), `startup_available_gpu_memory_gb=6.80 GiB`.
+- **OpenAI Cache Report & Prometheus Prefix**: Repeat completion reported `usage.prompt_tokens_details.cached_tokens=11` (of 12 prompt tokens); `/metrics` confirmed `sglang:` prefix (`sglang:token_usage`, `sglang:prompt_tokens_total`, `sglang:cached_tokens_total`, `sglang:num_retracted_reqs`).
+
 ---
 
 ## 4. Verification Checklist
 
-- [x] GPU passthrough verified (`--gpus all`, `awq_marlin` / `MarlinLinearKernel` active)
+- [x] GPU passthrough verified (`--gpus all`, `awq_marlin` / `MarlinLinearKernel` active on both vLLM V1 & SGLang v1.0.0)
 - [x] Offline weight loading verified (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`)
-- [x] OpenAI-compatible API returned valid completion
-- [x] Immutable image tag & digest locked for Stage 1
+- [x] OpenAI-compatible API returned valid completion & `cached_tokens` report
+- [x] Immutable image tags & digests locked for Stage 1 (vLLM `v0.34.0` + SGLang `v1.0.0-cu130`)
 
 ---
 

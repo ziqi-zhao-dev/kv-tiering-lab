@@ -9,7 +9,7 @@
 #   BASE_URL=http://localhost:8000
 #   INTERVAL=2
 #   CURL_TIMEOUT=3
-#   METRIC_PREFIX='^(vllm|sglang):'
+#   METRIC_PREFIX='^(vllm|sglang)[:_]'
 #   MAX_DURATION_SEC=1800   # Auto-stop guard in seconds (0 = unlimited)
 # ==============================================================================
 set -euo pipefail
@@ -23,7 +23,8 @@ OUT_FILE="$1"
 BASE_URL="${BASE_URL:-http://localhost:8000}"
 INTERVAL="${INTERVAL:-2}"
 CURL_TIMEOUT="${CURL_TIMEOUT:-3}"
-METRIC_PREFIX="${METRIC_PREFIX:-^(vllm|sglang):}"
+# Support both legacy `sglang:` and SGLang v0.5.4+ / v1.0 `sglang_` Prometheus prefixes
+METRIC_PREFIX="${METRIC_PREFIX:-^(vllm|sglang)[:_]}"
 MAX_DURATION_SEC="${MAX_DURATION_SEC:-1800}"
 
 mkdir -p "$(dirname "${OUT_FILE}")"

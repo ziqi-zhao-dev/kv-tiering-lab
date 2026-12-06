@@ -1,0 +1,51 @@
+{
+  "experiment_dir": "results/week03/radix-off/sglang-load-b",
+  "num_runs": 3,
+  "stats": {
+    "output_tok_per_s": {
+      "median": 174.4,
+      "min": 174.15,
+      "max": 174.65
+    },
+    "ttft_p50_ms": {
+      "median": 6251.4,
+      "min": 6146.98,
+      "max": 6289.69
+    },
+    "ttft_p99_ms": {
+      "median": 14471.17,
+      "min": 14460.16,
+      "max": 14604.8
+    },
+    "tpot_p50_ms": {
+      "median": 56.45,
+      "min": 55.97,
+      "max": 57.52
+    },
+    "tpot_p99_ms": {
+      "median": 96.93,
+      "min": 96.06,
+      "max": 97.14
+    },
+    "kv_cache_usage_peak": {
+      "median": 0.99,
+      "min": 0.98,
+      "max": 0.99
+    },
+    "prefix_cache_hit_rate": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "num_preemptions_delta": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "actual_computed_prefill_tokens": {
+      "median": 158926.0,
+      "min": 158926.0,
+      "max": 158926.0
+    }
+  }
+}

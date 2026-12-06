@@ -1,0 +1,40 @@
+{
+  "run_dir": "results/week03/radix-off/sglang-load-b/run2",
+  "requests": {
+    "total_requests": 96,
+    "ok_count": 96,
+    "error_count": 0,
+    "wall_time_s": 70.359,
+    "total_prompt_tokens": 158926,
+    "total_cached_tokens": 0,
+    "actual_computed_prefill_tokens": 158926,
+    "api_prefix_cache_hit_rate": 0.0,
+    "total_completion_tokens": 12288,
+    "output_tok_per_s": 174.65,
+    "total_tok_per_s": 2433.44,
+    "ttft_p50_ms": 6146.98,
+    "ttft_p95_ms": 13751.77,
+    "ttft_p99_ms": 14460.16,
+    "tpot_p50_ms": 55.97,
+    "tpot_p95_ms": 93.71,
+    "tpot_p99_ms": 96.06,
+    "e2e_p50_ms": 12848.73,
+    "e2e_p99_ms": 25967.4,
+    "prompt_tokens_min": 1356,
+    "prompt_tokens_p50": 1471.5,
+    "prompt_tokens_max": 2985
+  },
+  "metrics": {
+    "num_snapshots": 37,
+    "failed_scrapes": 0,
+    "kv_cache_usage_peak": 0.99,
+    "num_requests_running_peak": 19.0,
+    "num_requests_waiting_peak": 18.0,
+    "prefix_cache_queries_delta": 158926.0,
+    "prefix_cache_hits_delta": null,
+    "prefix_cache_hit_rate": 0.0,
+    "prefix_cache_hit_source": "api_usage",
+    "num_preemptions_delta": 0.0,
+    "preemptions_source": "prom_gauge_peak"
+  }
+}

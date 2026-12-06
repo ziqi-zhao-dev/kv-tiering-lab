@@ -15,6 +15,11 @@ AGENTS.md
 CLAUDE.md
 v2_*.md
 docker/.env
+.tours/
+*.tour
+.claude/
+.agents/
+staged-prep/
 
 # ============================================================
 # 2. Large Model Weights, Raw Profiling Binaries & Scratch Data

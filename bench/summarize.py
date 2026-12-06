@@ -78,6 +78,7 @@ def load_requests(jsonl_path: pathlib.Path) -> Dict[str, Any]:
     tpot_vals: List[float] = []
     e2e_vals: List[float] = []
     prompt_toks: List[int] = []
+    cached_toks: List[int] = []
     comp_toks: List[int] = []
     starts: List[float] = []
     ends: List[float] = []
@@ -96,6 +97,8 @@ def load_requests(jsonl_path: pathlib.Path) -> Dict[str, Any]:
                 ends.append(t_start + e2e_ms / 1000.0)
         if rec.get("prompt_tokens") is not None:
             prompt_toks.append(int(rec["prompt_tokens"]))
+        if rec.get("cached_tokens") is not None:
+            cached_toks.append(int(rec["cached_tokens"]))
         if rec.get("completion_tokens") is not None:
             comp_toks.append(int(rec["completion_tokens"]))
 
@@ -104,6 +107,17 @@ def load_requests(jsonl_path: pathlib.Path) -> Dict[str, Any]:
         wall_time_s = max(0.0, max(ends) - min(starts))
 
     total_prompt_tokens = sum(prompt_toks)
+    total_cached_tokens: Optional[int] = sum(cached_toks) if cached_toks else None
+    actual_computed_prefill_tokens: Optional[int] = (
+        max(0, total_prompt_tokens - total_cached_tokens)
+        if total_cached_tokens is not None and total_prompt_tokens > 0
+        else None
+    )
+    api_prefix_cache_hit_rate: Optional[float] = (
+        total_cached_tokens / total_prompt_tokens
+        if total_cached_tokens is not None and total_prompt_tokens > 0
+        else None
+    )
     total_completion_tokens = sum(comp_toks)
     output_tok_per_s = (
         total_completion_tokens / wall_time_s if wall_time_s and wall_time_s > 0 else None
@@ -120,6 +134,9 @@ def load_requests(jsonl_path: pathlib.Path) -> Dict[str, Any]:
         "error_count": error_count,
         "wall_time_s": _r(wall_time_s, 3),
         "total_prompt_tokens": total_prompt_tokens,
+        "total_cached_tokens": total_cached_tokens,
+        "actual_computed_prefill_tokens": actual_computed_prefill_tokens,
+        "api_prefix_cache_hit_rate": _r(api_prefix_cache_hit_rate, 4),
         "total_completion_tokens": total_completion_tokens,
         "output_tok_per_s": _r(output_tok_per_s, 2),
         "total_tok_per_s": _r(total_tok_per_s, 2),
@@ -194,7 +211,7 @@ def parse_metrics_prom(prom_path: pathlib.Path) -> Dict[str, Any]:
                 continue
             # If duplicate label series exist for the same metric name, keep max for gauges / sum otherwise
             if name in current:
-                if name.endswith("_total") or "queries" in name or "hits" in name or "preemptions" in name:
+                if name.endswith("_total") or "queries" in name or "hits" in name or "preemptions" in name or "retracted" in name:
                     current[name] += val
                 else:
                     current[name] = max(current[name], val)
@@ -204,26 +221,70 @@ def parse_metrics_prom(prom_path: pathlib.Path) -> Dict[str, Any]:
     if current is not None and current:
         snapshots.append(current)
 
-    kv_peak = _max_over_snapshots(snapshots, ("vllm:kv_cache_usage_perc", "sglang:token_usage"))
-    running_peak = _max_over_snapshots(snapshots, ("vllm:num_requests_running", "sglang:num_running_reqs"))
-    waiting_peak = _max_over_snapshots(snapshots, ("vllm:num_requests_waiting", "sglang:num_queue_reqs"))
+    kv_peak = _max_over_snapshots(
+        snapshots,
+        ("vllm:kv_cache_usage_perc", "sglang:token_usage", "sglang_token_usage"),
+    )
+    running_peak = _max_over_snapshots(
+        snapshots,
+        ("vllm:num_requests_running", "sglang:num_running_reqs", "sglang_num_running_reqs"),
+    )
+    waiting_peak = _max_over_snapshots(
+        snapshots,
+        ("vllm:num_requests_waiting", "sglang:num_queue_reqs", "sglang_num_queue_reqs"),
+    )
 
     queries_delta = _counter_delta(
-        snapshots, ("vllm:prefix_cache_queries_total", "vllm:prefix_cache_queries")
+        snapshots,
+        (
+            "vllm:prefix_cache_queries_total",
+            "vllm:prefix_cache_queries",
+            "sglang:prompt_tokens_total",
+            "sglang_prompt_tokens_total",
+        ),
     )
     hits_delta = _counter_delta(
-        snapshots, ("vllm:prefix_cache_hits_total", "vllm:prefix_cache_hits")
+        snapshots,
+        (
+            "vllm:prefix_cache_hits_total",
+            "vllm:prefix_cache_hits",
+            "sglang:cached_tokens_total",
+            "sglang_cached_tokens_total",
+        ),
     )
     preemptions_delta = _counter_delta(
-        snapshots, ("vllm:num_preemptions_total", "vllm:num_preemptions")
+        snapshots,
+        (
+            "vllm:num_preemptions_total",
+            "vllm:num_preemptions",
+            "sglang:total_retracted_reqs",
+            "sglang_total_retracted_reqs",
+            "sglang:num_retracted_reqs_total",
+            "sglang_num_retracted_reqs_total",
+        ),
     )
+    retracted_gauge_peak = _max_over_snapshots(
+        snapshots,
+        ("sglang:num_retracted_reqs", "sglang_num_retracted_reqs"),
+    )
+    preemptions_source = "prom_counter" if preemptions_delta is not None else None
+    if preemptions_delta is None and retracted_gauge_peak is not None:
+        preemptions_delta = retracted_gauge_peak
+        preemptions_source = "prom_gauge_peak"
 
     hit_rate: Optional[float] = None
+    hit_source: Optional[str] = None
     if queries_delta is not None and hits_delta is not None and queries_delta > 0:
         hit_rate = hits_delta / queries_delta
+        hit_source = "prom_counter"
     else:
         # Fallback for SGLang gauge cache hit rate when counter pair is absent
-        hit_rate = _max_over_snapshots(snapshots, ("sglang:cache_hit_rate",))
+        gauge_hit = _max_over_snapshots(
+            snapshots, ("sglang:cache_hit_rate", "sglang_cache_hit_rate")
+        )
+        if gauge_hit is not None:
+            hit_rate = gauge_hit
+            hit_source = "prom_gauge_max"
 
     return {
         "num_snapshots": len(snapshots),
@@ -234,7 +295,9 @@ def parse_metrics_prom(prom_path: pathlib.Path) -> Dict[str, Any]:
         "prefix_cache_queries_delta": _r(queries_delta, 1),
         "prefix_cache_hits_delta": _r(hits_delta, 1),
         "prefix_cache_hit_rate": _r(hit_rate, 4),
+        "prefix_cache_hit_source": hit_source,
         "num_preemptions_delta": _r(preemptions_delta, 1),
+        "preemptions_source": preemptions_source,
     }
 
 
@@ -247,6 +310,13 @@ def summarize_run(run_dir: pathlib.Path) -> Dict[str, Any]:
     req_stats = load_requests(jsonl_path)
     prom_path = run_dir / "metrics.prom"
     prom_stats = parse_metrics_prom(prom_path) if prom_path.is_file() else None
+
+    # Prefer cumulative API usage cached_tokens ratio over volatile batch-gauge hit rate
+    api_hit = req_stats.get("api_prefix_cache_hit_rate")
+    if prom_stats is not None and api_hit is not None:
+        if prom_stats.get("prefix_cache_hit_source") != "prom_counter":
+            prom_stats["prefix_cache_hit_rate"] = api_hit
+            prom_stats["prefix_cache_hit_source"] = "api_usage"
 
     return {
         "run_dir": run_dir.as_posix(),
@@ -279,9 +349,10 @@ def print_summary_table(summary: Dict[str, Any]) -> None:
         ("E2E P50 / P99 (ms)", f"{_fmt(req['e2e_p50_ms'])} / {_fmt(req['e2e_p99_ms'])}"),
         ("KV Cache Usage Peak", _fmt(met.get("kv_cache_usage_peak"))),
         ("Running / Waiting Peak", f"{_fmt(met.get('num_requests_running_peak'))} / {_fmt(met.get('num_requests_waiting_peak'))}"),
-        ("Prefix Cache Hit Rate", _fmt(hit_pct, " %")),
+        ("Prefix Cache Hit Rate", f"{_fmt(hit_pct, ' %')} ({met.get('prefix_cache_hit_source') or 'N/A'})"),
         ("Prefix Hits / Queries Delta", f"{_fmt(met.get('prefix_cache_hits_delta'))} / {_fmt(met.get('prefix_cache_queries_delta'))}"),
-        ("Preemptions Delta", _fmt(met.get("num_preemptions_delta"))),
+        ("API Cached / Actual Prefill", f"{_fmt(req.get('total_cached_tokens'))} / {_fmt(req.get('actual_computed_prefill_tokens'))}"),
+        ("Preemptions / Retractions", f"{_fmt(met.get('num_preemptions_delta'))} ({met.get('preemptions_source') or 'N/A'})"),
         ("Metric Snapshots (ok/fail)", f"{_fmt(met.get('num_snapshots'))} / {_fmt(met.get('failed_scrapes'))}"),
     ]
 
@@ -318,6 +389,7 @@ def aggregate_experiment(exp_dir: pathlib.Path) -> Dict[str, Any]:
         ("kv_cache_usage_peak", lambda s: (s.get("metrics") or {}).get("kv_cache_usage_peak")),
         ("prefix_cache_hit_rate", lambda s: (s.get("metrics") or {}).get("prefix_cache_hit_rate")),
         ("num_preemptions_delta", lambda s: (s.get("metrics") or {}).get("num_preemptions_delta")),
+        ("actual_computed_prefill_tokens", lambda s: s["requests"].get("actual_computed_prefill_tokens")),
     ]
 
     agg: Dict[str, Any] = {"experiment_dir": exp_dir.as_posix(), "num_runs": len(summaries), "stats": {}}
@@ -339,12 +411,70 @@ def aggregate_experiment(exp_dir: pathlib.Path) -> Dict[str, Any]:
     return agg
 
 
+def _agg_med(stats: Dict[str, Any], key: str, digits: int = 2) -> str:
+    entry = stats.get(key)
+    if not isinstance(entry, dict) or entry.get("median") is None:
+        return "N/A"
+    val = float(entry["median"])
+    if digits == 0:
+        return f"{int(round(val))}"
+    return f"{val:.{digits}f}"
+
+
+def _agg_pct(stats: Dict[str, Any], key: str) -> str:
+    entry = stats.get(key)
+    if not isinstance(entry, dict) or entry.get("median") is None:
+        return "N/A"
+    return f"{float(entry['median']) * 100.0:.2f}%"
+
+
+def compare_aggregates(specs: Sequence[str]) -> str:
+    """Render side-by-side Markdown comparison table across aggregate.json files.
+
+    Each item in `specs` is either `Label=path/to/aggregate.json` or `path/to/aggregate.json`.
+    """
+    lines = [
+        "| Workload & Engine | `output_tok/s` | `TTFT P50 / P99 (ms)` | `TPOT P50 / P99 (ms)` | `kv_peak` | `prefix_hit` | `preemptions / retractions` | Evidence |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
+    ]
+    for item in specs:
+        if "=" in item:
+            label, raw_path = item.rsplit("=", 1)
+        else:
+            raw_path = item
+            label = pathlib.Path(raw_path).parent.name
+        agg_path = pathlib.Path(raw_path)
+        if agg_path.is_dir():
+            agg_path = agg_path / "aggregate.json"
+        if not agg_path.is_file():
+            raise SystemExit(f"Error: aggregate.json not found at {agg_path}")
+        data = json.loads(agg_path.read_text(encoding="utf-8"))
+        stats = data.get("stats") or {}
+        out_tps = _agg_med(stats, "output_tok_per_s", 2)
+        ttft = f"{_agg_med(stats, 'ttft_p50_ms', 2)} / {_agg_med(stats, 'ttft_p99_ms', 2)}"
+        tpot = f"{_agg_med(stats, 'tpot_p50_ms', 2)} / {_agg_med(stats, 'tpot_p99_ms', 2)}"
+        kv_peak = _agg_med(stats, "kv_cache_usage_peak", 4)
+        hit = _agg_pct(stats, "prefix_cache_hit_rate")
+        preempt = _agg_med(stats, "num_preemptions_delta", 0)
+        lines.append(
+            f"| {label} | `{out_tps}` | `{ttft}` | `{tpot}` | `{kv_peak}` | `{hit}` | `{preempt}` | `{agg_path.as_posix()}` |"
+        )
+    return "\n".join(lines)
+
+
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Summarize kv-tiering-lab benchmark runs.")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--run-dir", help="Single run directory containing requests.jsonl & metrics.prom")
     group.add_argument("--aggregate", help="Experiment directory containing run1..runN to compute median/min/max")
+    group.add_argument(
+        "--compare",
+        nargs="+",
+        metavar="LABEL=AGG_JSON",
+        help="Compare two or more aggregate.json files side by side in Markdown",
+    )
     p.add_argument("--no-write", action="store_true", help="Do not write summary.json / aggregate.json")
+    p.add_argument("--markdown-out", default="", help="Optional output path when using --compare")
     return p.parse_args(argv)
 
 
@@ -358,6 +488,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             out_json = run_dir / "summary.json"
             out_json.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"\n[summarize] Wrote {out_json}")
+        return 0
+
+    if args.compare:
+        table_md = compare_aggregates(args.compare)
+        print(table_md)
+        if args.markdown_out:
+            out_path = pathlib.Path(args.markdown_out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(table_md + "\n", encoding="utf-8")
+            print(f"\n[summarize] Wrote {out_path}")
         return 0
 
     exp_dir = pathlib.Path(args.aggregate)

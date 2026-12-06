@@ -46,14 +46,15 @@ services:
   sglang:
     <<: *gpu-common
     profiles: ["sglang"]
-    # [未核实] W2-3 锁定具体 cu130 tag 后更新 .env；W2-3 实操前用 `--help` 核验全部 CLI 参数
-    image: ${SGLANG_IMAGE:-lmsysorg/sglang:latest-cu130}
+    # Locked in W2-3 (2026-12-06): sglang 1.0.0, PyTorch 2.14.1+cu130, FlashInfer 0.7.4, nsys 2026.4.1
+    # Digest: sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97 (verified via configs/sglang_preflight.sh)
+    image: ${SGLANG_IMAGE:-lmsysorg/sglang:v1.0.0-cu130}
     container_name: kvlab-sglang
     # Required for W6/W12 Mooncake UringFile (io_uring) inside Docker
     security_opt:
       - seccomp:unconfined
     ports:
-      - "${SGLANG_PORT:-30000}:30000"
+      - "${SGLANG_PORT:-8000}:8000"
     volumes:
       - ${HF_CACHE_DIR:-~/.cache/huggingface}:/root/.cache/huggingface
       - ..:/workspace
@@ -61,25 +62,35 @@ services:
       - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
       - TRANSFORMERS_OFFLINE=${TRANSFORMERS_OFFLINE:-1}
       - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
-    # [未核实] W2-3 启动前须核对锁定镜像的 python3 -m sglang.launch_server --help
+    # Verified in W2-3 against lmsysorg/sglang:v1.0.0-cu130 (zero conflict: max_total_num_tokens=32768 exact)
     command:
       - python3
       - -m
       - sglang.launch_server
       - --model-path
       - ${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct-AWQ}
+      - --served-model-name
+      - ${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct-AWQ}
       - --host
       - 0.0.0.0
       - --port
-      - "30000"
+      - "8000"
+      - --quantization
+      - ${SGLANG_QUANTIZATION:-awq_marlin}
+      - --context-length
+      - "${SGLANG_CONTEXT_LENGTH:-4096}"
       - --max-total-tokens
       - "${SGLANG_MAX_TOTAL_TOKENS:-32768}"
+      - --mem-fraction-static
+      - "${SGLANG_MEM_FRACTION_STATIC:-0.75}"
+      - --enable-metrics
+      - --enable-cache-report
 
   diag:
     <<: *gpu-common
     profiles: ["diag"]
-    # [未核实] W1-DIAG 根据本机是否安装宿主机 CUDA Toolkit 选择 -devel 镜像或挂载 /usr/local/cuda
-    image: ${DIAG_IMAGE:-nvidia/cuda:13.0.0-devel-ubuntu24.04}
+    # Locked in W1-DIAG (nvcc 13.0.88, ncu 2025.3.1.0; does not include nsys)
+    image: ${DIAG_IMAGE:-nvidia/cuda:13.0.2-devel-ubuntu24.04}
     container_name: kvlab-diag
     # SYS_ADMIN is mandatory for Nsight Compute (ncu) GPU Performance Counters (W9-W11)
     cap_add:

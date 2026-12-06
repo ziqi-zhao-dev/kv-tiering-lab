@@ -1,0 +1,51 @@
+{
+  "experiment_dir": "results/week02/sglang-baseline/sglang-load-a",
+  "num_runs": 3,
+  "stats": {
+    "output_tok_per_s": {
+      "median": 170.63,
+      "min": 170.0,
+      "max": 171.45
+    },
+    "ttft_p50_ms": {
+      "median": 94.63,
+      "min": 94.27,
+      "max": 95.03
+    },
+    "ttft_p99_ms": {
+      "median": 1796.38,
+      "min": 1728.84,
+      "max": 1812.77
+    },
+    "tpot_p50_ms": {
+      "median": 18.64,
+      "min": 18.64,
+      "max": 18.65
+    },
+    "tpot_p99_ms": {
+      "median": 28.62,
+      "min": 27.86,
+      "max": 28.8
+    },
+    "kv_cache_usage_peak": {
+      "median": 0.17,
+      "min": 0.17,
+      "max": 0.17
+    },
+    "prefix_cache_hit_rate": {
+      "median": 0.654,
+      "min": 0.654,
+      "max": 0.654
+    },
+    "num_preemptions_delta": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "actual_computed_prefill_tokens": {
+      "median": 10703.0,
+      "min": 10703.0,
+      "max": 10703.0
+    }
+  }
+}

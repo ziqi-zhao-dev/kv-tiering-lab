@@ -13,7 +13,10 @@ weekly-reviews/
 HANDOVER.md
 AGENTS.md
 CLAUDE.md
+GEMINI.md
+STATUS.md
 v2_*.md
+.env
 docker/.env
 .tours/
 *.tour

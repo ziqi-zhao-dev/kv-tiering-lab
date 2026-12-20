@@ -1,0 +1,44 @@
+===============================================================================
+W3-DIAG: PCIe Host-Device Transfer Microbenchmark (copybw.cu)
+===============================================================================
+Device          : NVIDIA GeForce RTX 4060 Ti (SM 8.9, PCI 0000:01:00.0)
+VRAM            : 15.54 GiB
+Async Copy Engs : 2 (dual H2D/D2H copy engines)
+CUDA Driver/RT  : 13.0 / 13.0
+Target Volume   : 512 MiB/point (iters clamped to [20, 4000])
+Bandwidth Unit  : SI GB/s (1 GB = 10^9 B); GiB/s = GB/s / 1.073742
+Ref Ceiling     : PCIe 4.0 x8 link 15.754 GB/s (14.672 GiB/s); expected pinned ~12-13 GB/s
+-------------------------------------------------------------------------------
+Size     |      Bytes | Iters | Page H2D | Page D2H |  Pin H2D |  Pin D2H | Pin Bidir*
+---------+------------+-------+----------+----------+----------+----------+-----------
+64 KiB   |      65536 |  4000 |     6.06 |     4.54 |    10.64 |    11.91 |      19.72
+128 KiB  |     131072 |  4000 |     7.90 |     6.73 |    11.78 |    12.66 |      22.17
+256 KiB  |     262144 |  2048 |     8.81 |     7.41 |    12.39 |    13.09 |      21.48
+512 KiB  |     524288 |  1024 |     9.43 |     7.85 |    12.74 |    13.30 |      22.34
+1 MiB    |    1048576 |   512 |     9.28 |     7.95 |    12.78 |    13.34 |      19.02
+2 MiB    |    2097152 |   256 |    10.46 |     9.77 |    12.13 |    13.43 |      18.72
+3.5 MiB  |    3670016 |   147 |    11.13 |    11.36 |    12.19 |    13.46 |      18.75
+4 MiB    |    4194304 |   128 |    11.23 |    11.13 |    12.19 |    13.46 |      18.75
+8 MiB    |    8388608 |    64 |    11.69 |    11.91 |    12.22 |    13.49 |      18.87
+16 MiB   |   16777216 |    32 |    11.98 |    12.37 |    12.25 |    13.51 |      18.87
+32 MiB   |   33554432 |    20 |    12.02 |    12.51 |    12.24 |    13.51 |      18.89
+64 MiB   |   67108864 |    20 |    12.22 |    12.69 |    12.25 |    13.51 |      18.83
+* Pin Bidir = aggregate (H2D + D2H) bytes / joint makespan across 2 non-blocking streams.
+
+-------------------------------------------------------------------------------
+KV-Offload Anchor Summary (SI GB/s | IEC GiB/s | Single-Transfer Latency us)
+-------------------------------------------------------------------------------
+Size     |  H2D GB H2D GiB   H2D us |  D2H GB D2H GiB   D2H us |  %Link | Anchor Role
+---------+--------------------------+--------------------------+--------+--------------------------
+64 KiB   |   10.64    9.91     6.16 |   11.91   11.09     5.50 |  75.6% | 1-layer 1-side 64-tok KV
+128 KiB  |   11.78   10.97    11.13 |   12.66   11.79    10.36 |  80.3% | 1-layer K+V 64-tok KV
+3.5 MiB  |   12.19   11.35   301.14 |   13.46   12.53   272.73 |  85.4% | all-28-layer 64-tok KV
+64 MiB   |   12.25   11.41  5478.67 |   13.51   12.58  4966.24 |  85.8% | saturation anchor
+
+Key Diagnostic Ratios (Qwen2.5-7B 64-tok KV Block):
+  - Fragmentation cliff (3.5 MiB / 64 KiB Pin BW) : H2D 1.15x | D2H 1.13x
+  - Pinned / Pageable speedup @ 3.5 MiB           : H2D 1.10x | D2H 1.18x
+  - Pinned / Pageable speedup @ 64 MiB            : H2D 1.00x | D2H 1.07x
+  - 1 KV Block (3.5 MiB) H2D time                 : 56x64KiB 344.9 us vs 1x3.5MiB 301.1 us
+  - 1 KV Block (3.5 MiB) D2H time                 : 56x64KiB 308.1 us vs 1x3.5MiB 272.7 us
+===============================================================================

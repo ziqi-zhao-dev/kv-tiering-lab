@@ -1,0 +1,31 @@
+========================================================================
+W2-DIAG CUDA Execution Model Microbenchmark
+Device           : NVIDIA GeForce RTX 4060 Ti (CC 8.9)
+SMs / Warp / Thr : 34 SMs | warpSize=32 | maxThreadsPerSM=1536 (48 warps/SM)
+VRAM / L2 Cache  : 15.54 GiB | L2 = 32.00 MiB
+Memory Bus / BW  : 128-bit @ 9.001 GHz (DDR) -> Peak 288.0 GB/s (SI)
+========================================================================
+
+[Exp 1] Global Memory Coalescing vs Strided Access
+  n_active = 16777216 floats | logical R+W = 128.00 MiB (134.22 MB) | warmup=5 iters=20
+  allocating 2 buffers x 2.00 GiB (max_stride=32)
+  stride= 1 | avg=   0.553 ms | eff_BW= 242.61 GB/s | vs_s1= 1.00x | theory_sectors/req= 4 | check=PASS
+  stride= 2 | avg=   1.613 ms | eff_BW=  83.22 GB/s | vs_s1= 0.34x | theory_sectors/req= 8 | check=PASS
+  stride= 4 | avg=   3.282 ms | eff_BW=  40.89 GB/s | vs_s1= 0.17x | theory_sectors/req=16 | check=PASS
+  stride= 8 | avg=   6.605 ms | eff_BW=  20.32 GB/s | vs_s1= 0.08x | theory_sectors/req=32 | check=PASS
+  stride=16 | avg=   6.428 ms | eff_BW=  20.88 GB/s | vs_s1= 0.09x | theory_sectors/req=32 | check=PASS
+  stride=32 | avg=   6.528 ms | eff_BW=  20.56 GB/s | vs_s1= 0.08x | theory_sectors/req=32 | check=PASS
+
+[Exp 2] Warp Divergence (Intra-Warp Even/Odd vs Warp-Aligned)
+  n = 4194304 floats | compute_iters = 512 | warmup=5 iters=20
+  intra_warp   ((tid & 1) == 0)      | avg=   3.180 ms | checksum=3857205.74
+  warp_aligned (((tid >> 5) & 1)==0) | avg=   1.605 ms | checksum=3857205.74
+  divergence_slowdown = 1.98x (aligned speedup = 1.98x) | rel_diff=0.00e+00 | check=PASS
+
+[Exp 3] Parallel Reduction (Naive Divergent Tree vs Warp Shuffle)
+  n = 33554432 floats | input read = 128.00 MiB (134.22 MB) | warmup=5 iters=20
+  cpu_reference    | sum = 5242880.00
+  naive_divergent  | avg=   1.026 ms | eff_BW= 130.83 GB/s | sum=5242880.00 | rel_err=0.00e+00 | check=PASS
+  warp_shuffle     | avg=   0.523 ms | eff_BW= 256.65 GB/s | sum=5242880.00 | rel_err=0.00e+00 | check=PASS
+  shuffle_speedup  = 1.96x
+

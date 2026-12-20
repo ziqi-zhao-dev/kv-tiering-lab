@@ -1,0 +1,247 @@
+================ TOOLCHAIN ================
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+Copyright (c) 2018-2025 NVIDIA Corporation
+Version 2025.3.1.0 (build 36398880) (public-release)
+
+================ EXP 1: STRIDED COPY (stride 1..32) ================
+==PROF== Connected to process 225 (/tmp/w02_warp_coalescing)
+==PROF== Profiling "void strided_copy_kernel<(int)1>(const float *, float *, unsigned long)": 0%....50%....100% - 5 passes
+==PROF== Profiling "void strided_copy_kernel<(int)2>(const float *, float *, unsigned long)": 0%....50%....100% - 5 passes
+==PROF== Profiling "void strided_copy_kernel<(int)4>(const float *, float *, unsigned long)": 0%....50%....100% - 5 passes
+==PROF== Profiling "void strided_copy_kernel<(int)8>(const float *, float *, unsigned long)": 0%....50%....100% - 5 passes
+==PROF== Profiling "void strided_copy_kernel<(int)16>(const float *, float *, unsigned long)": 0%....50%....100% - 5 passes
+==PROF== Profiling "void strided_copy_kernel<(int)32>(const float *, float *, unsigned long)": 0%....50%....100% - 5 passes
+========================================================================
+W2-DIAG CUDA Execution Model Microbenchmark
+Device           : NVIDIA GeForce RTX 4060 Ti (CC 8.9)
+SMs / Warp / Thr : 34 SMs | warpSize=32 | maxThreadsPerSM=1536 (48 warps/SM)
+VRAM / L2 Cache  : 15.54 GiB | L2 = 32.00 MiB
+Memory Bus / BW  : 128-bit @ 9.001 GHz (DDR) -> Peak 288.0 GB/s (SI)
+========================================================================
+
+[Exp 1] Global Memory Coalescing vs Strided Access
+  n_active = 16777216 floats | logical R+W = 128.00 MiB (134.22 MB) | warmup=0 iters=1
+  allocating 2 buffers x 2.00 GiB (max_stride=32)
+  stride= 1 | avg= 397.293 ms | eff_BW=   0.34 GB/s | vs_s1= 1.00x | theory_sectors/req= 4 | check=PASS
+  stride= 2 | avg= 192.635 ms | eff_BW=   0.70 GB/s | vs_s1= 2.06x | theory_sectors/req= 8 | check=PASS
+  stride= 4 | avg= 204.379 ms | eff_BW=   0.66 GB/s | vs_s1= 1.94x | theory_sectors/req=16 | check=PASS
+  stride= 8 | avg= 224.480 ms | eff_BW=   0.60 GB/s | vs_s1= 1.77x | theory_sectors/req=32 | check=PASS
+  stride=16 | avg= 233.652 ms | eff_BW=   0.57 GB/s | vs_s1= 1.70x | theory_sectors/req=32 | check=PASS
+  stride=32 | avg= 255.444 ms | eff_BW=   0.53 GB/s | vs_s1= 1.56x | theory_sectors/req=32 | check=PASS
+
+==PROF== Disconnected from process 225
+[225] w02_warp_coalescing@127.0.0.1
+  void strided_copy_kernel<1>(const float *, float *, unsigned long) (65536, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                          Metric Unit Metric Value
+    -------------------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                                       Mbyte        68.27
+    dram__bytes_write.sum                                                      Mbyte        46.71
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                             %        89.19
+    gpu__time_duration.sum                                                        us       460.90
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio      sector            4
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_st.ratio      sector            4
+    lts__t_sector_hit_rate.pct                                                     %        49.90
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct                  %          100
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct                  %          100
+    -------------------------------------------------------------------- ----------- ------------
+
+  void strided_copy_kernel<2>(const float *, float *, unsigned long) (65536, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                          Metric Unit Metric Value
+    -------------------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                                       Mbyte       263.12
+    dram__bytes_write.sum                                                      Mbyte       129.78
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                             %        89.66
+    gpu__time_duration.sum                                                        ms         1.57
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio      sector            8
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_st.ratio      sector            8
+    lts__t_sector_hit_rate.pct                                                     %        33.41
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct                  %           50
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct                  %           50
+    -------------------------------------------------------------------- ----------- ------------
+
+  void strided_copy_kernel<4>(const float *, float *, unsigned long) (65536, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                          Metric Unit Metric Value
+    -------------------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                                       Mbyte       533.09
+    dram__bytes_write.sum                                                      Mbyte       263.93
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                             %        89.04
+    gpu__time_duration.sum                                                        ms         3.20
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio      sector           16
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_st.ratio      sector           16
+    lts__t_sector_hit_rate.pct                                                     %        33.25
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct                  %           25
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct                  %           25
+    -------------------------------------------------------------------- ----------- ------------
+
+  void strided_copy_kernel<8>(const float *, float *, unsigned long) (65536, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                          Metric Unit Metric Value
+    -------------------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                                       Gbyte         1.08
+    dram__bytes_write.sum                                                      Mbyte       531.59
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                             %        86.98
+    gpu__time_duration.sum                                                        ms         6.62
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio      sector           32
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_st.ratio      sector           32
+    lts__t_sector_hit_rate.pct                                                     %        33.08
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct                  %        12.50
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct                  %        12.50
+    -------------------------------------------------------------------- ----------- ------------
+
+  void strided_copy_kernel<16>(const float *, float *, unsigned long) (65536, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                          Metric Unit Metric Value
+    -------------------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                                       Gbyte         1.09
+    dram__bytes_write.sum                                                      Mbyte       535.00
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                             %        90.31
+    gpu__time_duration.sum                                                        ms         6.43
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio      sector           32
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_st.ratio      sector           32
+    lts__t_sector_hit_rate.pct                                                     %        32.93
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct                  %        12.50
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct                  %        12.50
+    -------------------------------------------------------------------- ----------- ------------
+
+  void strided_copy_kernel<32>(const float *, float *, unsigned long) (65536, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------------------- ----------- ------------
+    Metric Name                                                          Metric Unit Metric Value
+    -------------------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                                       Gbyte         1.08
+    dram__bytes_write.sum                                                      Mbyte       536.56
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                             %        89.16
+    gpu__time_duration.sum                                                        ms         6.50
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio      sector           32
+    l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_st.ratio      sector           32
+    lts__t_sector_hit_rate.pct                                                     %        33.04
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct                  %        12.50
+    smsp__sass_average_data_bytes_per_sector_mem_global_op_st.pct                  %        12.50
+    -------------------------------------------------------------------- ----------- ------------
+
+
+================ EXP 2: WARP DIVERGENCE ================
+==PROF== Connected to process 286 (/tmp/w02_warp_coalescing)
+==PROF== Profiling "diverge_intra_warp_kernel(const float *, float *, unsigned long, int)": 0%....50%....100% - 9 passes
+==PROF== Profiling "diverge_warp_aligned_kernel(const float *, float *, unsigned long, int)": 0%....50%....100% - 9 passes
+========================================================================
+W2-DIAG CUDA Execution Model Microbenchmark
+Device           : NVIDIA GeForce RTX 4060 Ti (CC 8.9)
+SMs / Warp / Thr : 34 SMs | warpSize=32 | maxThreadsPerSM=1536 (48 warps/SM)
+VRAM / L2 Cache  : 15.54 GiB | L2 = 32.00 MiB
+Memory Bus / BW  : 128-bit @ 9.001 GHz (DDR) -> Peak 288.0 GB/s (SI)
+========================================================================
+
+[Exp 2] Warp Divergence (Intra-Warp Even/Odd vs Warp-Aligned)
+  n = 4194304 floats | compute_iters = 512 | warmup=0 iters=1
+  intra_warp   ((tid & 1) == 0)      | avg= 542.167 ms | checksum=3857205.74
+  warp_aligned (((tid >> 5) & 1)==0) | avg= 184.608 ms | checksum=3857205.74
+  divergence_slowdown = 2.94x (aligned speedup = 2.94x) | rel_diff=0.00e+00 | check=PASS
+
+==PROF== Disconnected from process 286
+[286] w02_warp_coalescing@127.0.0.1
+  diverge_intra_warp_kernel(const float *, float *, unsigned long, int) (16384, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    ----------------------------------------------------- ----------- ------------
+    Metric Name                                           Metric Unit Metric Value
+    ----------------------------------------------------- ----------- ------------
+    dram__throughput.avg.pct_of_peak_sustained_elapsed              %         2.04
+    gpu__time_duration.sum                                         ms         3.88
+    sm__throughput.avg.pct_of_peak_sustained_elapsed                %        99.68
+    smsp__sass_average_branch_targets_threads_uniform.pct           %        99.90
+    smsp__thread_inst_executed_per_inst_executed.ratio                       16.04
+    ----------------------------------------------------- ----------- ------------
+
+  diverge_warp_aligned_kernel(const float *, float *, unsigned long, int) (16384, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    ----------------------------------------------------- ----------- ------------
+    Metric Name                                           Metric Unit Metric Value
+    ----------------------------------------------------- ----------- ------------
+    dram__throughput.avg.pct_of_peak_sustained_elapsed              %         5.22
+    gpu__time_duration.sum                                         ms         1.96
+    sm__throughput.avg.pct_of_peak_sustained_elapsed                %        99.52
+    smsp__sass_average_branch_targets_threads_uniform.pct           %          100
+    smsp__thread_inst_executed_per_inst_executed.ratio                          32
+    ----------------------------------------------------- ----------- ------------
+
+
+================ EXP 3A: NAIVE REDUCTION (Pass 1) ================
+==PROF== Connected to process 335 (/tmp/w02_warp_coalescing)
+==PROF== Profiling "reduce_naive_divergent_kernel(const float *, float *, unsigned long)": 0%....50%....100% - 9 passes
+========================================================================
+W2-DIAG CUDA Execution Model Microbenchmark
+Device           : NVIDIA GeForce RTX 4060 Ti (CC 8.9)
+SMs / Warp / Thr : 34 SMs | warpSize=32 | maxThreadsPerSM=1536 (48 warps/SM)
+VRAM / L2 Cache  : 15.54 GiB | L2 = 32.00 MiB
+Memory Bus / BW  : 128-bit @ 9.001 GHz (DDR) -> Peak 288.0 GB/s (SI)
+========================================================================
+
+[Exp 3] Parallel Reduction (Naive Divergent Tree vs Warp Shuffle)
+  n = 33554432 floats | input read = 128.00 MiB (134.22 MB) | warmup=0 iters=1
+  cpu_reference    | sum = 5242880.00
+  naive_divergent  | avg= 325.881 ms | eff_BW=   0.41 GB/s | sum=5242880.00 | rel_err=0.00e+00 | check=PASS
+  warp_shuffle     | avg=   0.783 ms | eff_BW= 171.40 GB/s | sum=5242880.00 | rel_err=0.00e+00 | check=PASS
+  shuffle_speedup  = 416.16x
+
+==PROF== Disconnected from process 335
+[335] w02_warp_coalescing@127.0.0.1
+  reduce_naive_divergent_kernel(const float *, float *, unsigned long) (131072, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                 %        40.78
+    gpu__time_duration.sum                                            ms         1.21
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                      764
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                    75521
+    lts__t_sector_hit_rate.pct                                         %         3.10
+    sm__throughput.avg.pct_of_peak_sustained_elapsed                   %        68.97
+    smsp__sass_average_branch_targets_threads_uniform.pct              %          100
+    smsp__thread_inst_executed_per_inst_executed.ratio                          31.92
+    -------------------------------------------------------- ----------- ------------
+
+
+================ EXP 3B: WARP SHUFFLE REDUCTION (Pass 1) ================
+==PROF== Connected to process 375 (/tmp/w02_warp_coalescing)
+==PROF== Profiling "reduce_warp_shuffle_kernel(const float *, float *, unsigned long)": 0%....50%....100% - 9 passes
+========================================================================
+W2-DIAG CUDA Execution Model Microbenchmark
+Device           : NVIDIA GeForce RTX 4060 Ti (CC 8.9)
+SMs / Warp / Thr : 34 SMs | warpSize=32 | maxThreadsPerSM=1536 (48 warps/SM)
+VRAM / L2 Cache  : 15.54 GiB | L2 = 32.00 MiB
+Memory Bus / BW  : 128-bit @ 9.001 GHz (DDR) -> Peak 288.0 GB/s (SI)
+========================================================================
+
+[Exp 3] Parallel Reduction (Naive Divergent Tree vs Warp Shuffle)
+  n = 33554432 floats | input read = 128.00 MiB (134.22 MB) | warmup=0 iters=1
+  cpu_reference    | sum = 5242880.00
+  naive_divergent  | avg=   1.138 ms | eff_BW= 117.98 GB/s | sum=5242880.00 | rel_err=0.00e+00 | check=PASS
+  warp_shuffle     | avg= 313.121 ms | eff_BW=   0.43 GB/s | sum=5242880.00 | rel_err=0.00e+00 | check=PASS
+  shuffle_speedup  = 0.00x
+
+==PROF== Disconnected from process 375
+[375] w02_warp_coalescing@127.0.0.1
+  reduce_warp_shuffle_kernel(const float *, float *, unsigned long) (1024, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                 %        92.25
+    gpu__time_duration.sum                                            us       526.75
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                        0
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                       73
+    lts__t_sector_hit_rate.pct                                         %         0.10
+    sm__throughput.avg.pct_of_peak_sustained_elapsed                   %         7.70
+    smsp__sass_average_branch_targets_threads_uniform.pct              %          100
+    smsp__thread_inst_executed_per_inst_executed.ratio                          31.98
+    -------------------------------------------------------- ----------- ------------
+

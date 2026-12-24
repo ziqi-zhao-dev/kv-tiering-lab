@@ -17,7 +17,7 @@ Only one flag changes between the two arms:
 | :--- | :--- | :--- |
 | **CLI Delta** | Default (`disable_radix_cache=False`) | Append `--disable-radix-cache` (`disable_radix_cache=True`) |
 | **Tree Runtime (`server.log`)** | `UnifiedRadixCache` (`RustUnifiedTreeCore`) | `UnifiedRadixCache` instantiated with caching disabled |
-| **Scheduler / Admission Policy** | `schedule_policy=fcfs`, `schedule_conservativeness=1.0` | `schedule_policy=fcfs`, `schedule_conservativeness=1.0` |
+| **Scheduler / Admission Policy** | `schedule_policy=fcfs`, `schedule_conservativeness=1.0`, `enable_mixed_chunk=False`, `loadgen ignore_eos=True` (pins admission `ratio=1.0`) | `schedule_policy=fcfs`, `schedule_conservativeness=1.0`, `enable_mixed_chunk=False`, `loadgen ignore_eos=True` (pins admission `ratio=1.0`) |
 | **KV Pool / Page / Chunk Budget** | `32,768` tokens, `page_size=1`, `chunked_prefill_size=2048` | `32,768` tokens, `page_size=1`, `chunked_prefill_size=2048` |
 | **Overlap & CUDA Graphs** | Overlap ON; Prefill (42 shapes) + Decode (`bs=[1,2,4,8]`) ON | Overlap ON; Prefill (42 shapes) + Decode (`bs=[1,2,4,8]`) ON |
 
@@ -72,7 +72,7 @@ All `run1..3` logs report `0` retractions (`sglang:num_retracted_reqs=0`), confi
 ### 4.1 3x Over-Subscription Causes Wave-by-Wave KV Cache Thrashing
 
 1. **Working-Set Capacity Deficit**: Load B issues `48` independent 2-turn sessions (`96` requests) at concurrency `B=20`. Turn 1 alone requires `78,311` prompt tokens + `48 × 128 = 6,144` completion tokens = **`84,455` tokens (`2.58x` the `32,768`-token KV pool)**, and full 2-turn trajectories exceed `3x` pool capacity.
-2. **6 Discrete Execution Waves under Conservative Admission**: With `schedule_policy=fcfs` and `schedule_conservativeness=1.0`, SGLang caps each active decode wave at `17–19` requests (`~29,400–32,454` live KV tokens, `kv_peak = 0.98–0.99`, `0` retractions), packing the `96` requests into **6 discrete waves** (`19 + 17 + 19 + 17 + 18 + 6` in ON; `18 + 18 + 19 + 17 + 18 + 6` in OFF).
+2. **6 Discrete Execution Waves under Conservative Admission**: With `schedule_policy=fcfs` and `loadgen.py` `ignore_eos=True` pinning admission `ratio=1.0` (bypassing `schedule_conservativeness=1.0`), SGLang caps each active decode wave at `17–19` requests (`~29,400–32,454` live KV tokens, `kv_peak = 0.98–0.99`, `0` retractions), packing the `96` requests into **6 discrete waves** (`19 + 17 + 19 + 17 + 18 + 6` in ON; `18 + 18 + 19 + 17 + 18 + 6` in OFF).
 3. **Direct Sawtooth Proof from `sglang:kv_evictable_tokens`**:
    - In **Radix ON**, every time a wave completes decoding, `kv_evictable_tokens` spikes to **`24,127–28,544`** as finished requests' KV sequences are inserted into `UnifiedRadixCache` and unlocked (`lock_ref = 0`). Immediately afterward, the next wave enters chunked prefill (`2,048` tok/step at `~3,100 tok/s`) and drains `kv_evictable_tokens` down to **`0–1,794`** within `~10 s` — evicting the entire prior wave's document prefixes by LRU before those sessions' Turn-2 requests reach the front of the FCFS waiting queue.
    - In **Radix OFF**, `kv_evictable_tokens` remains strictly `0` across all `37` scrape snapshots because finished requests immediately return KV slots to the free pool without tree retention.

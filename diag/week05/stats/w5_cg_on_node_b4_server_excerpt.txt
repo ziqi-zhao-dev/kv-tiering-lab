@@ -1,0 +1,12 @@
+[2026-12-21 07:41:57 PID121] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=6.70 GB
+[2026-12-21 07:41:58 PID121] Capture target decode CUDA graph end. bs=[1, 2, 4, 8], elapsed=1.47 s, mem usage=0.10 GB, avail mem=6.60 GB.
+[2026-12-21 07:41:58 PID121] max_total_num_tokens=32768, chunked_prefill_size=2048, max_prefill_tokens=16384, max_running_requests=4096, context_len=4096, available_gpu_mem=6.60 GB
+[2026-12-21 07:41:58] Engine startup timings (s): load_weight=1.07, kv_cache_allocation=0.21, scheduler_e2e=6.22, cuda_graph={prefill=0.00, decode=1.47, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=12.71
+[2026-12-21 07:42:00 PID121] Prefill batch, #new-seq: 1, #new-token: 6, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 4.31
+[2026-12-21 07:42:01 PID121] Prefill batch, #new-seq: 1, #new-token: 255, #cached-token: 0, token usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 170.23
+[2026-12-21 07:42:01 PID121] Prefill batch, #new-seq: 3, #new-token: 643, #cached-token: 0, token usage: 0.03, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 3054.01
+[2026-12-21 07:42:02 PID121] Prefill batch, #new-seq: 1, #new-token: 169, #cached-token: 0, token usage: 0.02, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 413.08
+[2026-12-21 07:42:02 PID121] Prefill batch, #new-seq: 3, #new-token: 573, #cached-token: 0, token usage: 0.02, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 3029.12
+[2026-12-21 07:42:04 PID121] Prefill batch, #new-seq: 1, #new-token: 238, #cached-token: 0, token usage: 0.02, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 140.67
+[2026-12-21 07:42:04 PID121] Prefill batch, #new-seq: 3, #new-token: 563, #cached-token: 0, token usage: 0.02, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 3198.36
+[2026-12-21 07:42:04 PID121] Decode batch, #running-req: 4, #token: 817, token usage: 0.02, cuda graph: True, gen throughput (token/s): 24.72, #queue-req: 0

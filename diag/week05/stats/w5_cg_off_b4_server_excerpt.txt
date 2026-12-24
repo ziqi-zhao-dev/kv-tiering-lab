@@ -1,0 +1,10 @@
+[2026-12-21 07:39:07 PID121] max_total_num_tokens=32768, chunked_prefill_size=2048, max_prefill_tokens=16384, max_running_requests=4096, context_len=4096, available_gpu_mem=6.70 GB
+[2026-12-21 07:39:07] Engine startup timings (s): load_weight=1.08, kv_cache_allocation=0.22, scheduler_e2e=4.81, cuda_graph={prefill=0.00, decode=0.00, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=11.30
+[2026-12-21 07:39:09 PID121] Prefill batch, #new-seq: 1, #new-token: 6, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 2.65
+[2026-12-21 07:39:11 PID121] Prefill batch, #new-seq: 1, #new-token: 185, #cached-token: 0, token usage: 0.02, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 87.87
+[2026-12-21 07:39:11 PID121] Prefill batch, #new-seq: 3, #new-token: 563, #cached-token: 0, token usage: 0.02, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 2856.74
+[2026-12-21 07:39:12 PID121] Prefill batch, #new-seq: 1, #new-token: 181, #cached-token: 0, token usage: 0.02, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 432.26
+[2026-12-21 07:39:12 PID121] Prefill batch, #new-seq: 3, #new-token: 572, #cached-token: 0, token usage: 0.02, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 2921.91
+[2026-12-21 07:39:14 PID121] Prefill batch, #new-seq: 1, #new-token: 332, #cached-token: 0, token usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 191.61
+[2026-12-21 07:39:14 PID121] Prefill batch, #new-seq: 3, #new-token: 570, #cached-token: 0, token usage: 0.03, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 3021.98
+[2026-12-21 07:39:14 PID121] Decode batch, #running-req: 4, #token: 918, token usage: 0.03, cuda graph: False, gen throughput (token/s): 19.42, #queue-req: 0

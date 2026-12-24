@@ -1,0 +1,18 @@
+Processing [/traces/w4_cg_off_nvtx_b1.sqlite] with [/opt/nvidia/nsight-systems-cli/2026.4.1/target-linux-x64/reports/cuda_api_sum.py]... 
+Time (%),Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+88.7,141948626,79,1796818.1,7283.0,1548,112009558,12609524.4,cudaMemcpyAsync
+5.9,9501559,2671,3557.3,3292.0,1846,27314,1433.6,cudaLaunchKernelExC
+3.0,4736205,10,473620.5,2185.0,1950,4715864,1490572.5,cudaEventSynchronize
+1.9,3029218,987,3069.1,2978.0,1906,20583,1366.8,cudaLaunchKernel
+0.1,238567,1025,232.7,233.0,72,912,65.7,cuKernelGetName
+0.1,146098,126,1159.5,718.0,351,7963,952.8,cudaEventQuery
+0.1,112348,22,5106.7,4739.0,2499,17838,3382.0,cuLaunchKernelEx
+0.0,71352,63,1132.6,730.0,369,4278,871.7,cudaEventRecordWithFlags
+0.0,43913,149,294.7,234.0,160,2072,186.4,cudaStreamIsCapturing
+0.0,41569,30,1385.6,1081.0,940,3119,539.7,cudaStreamWaitEvent
+0.0,34819,40,870.5,762.5,327,2291,452.0,cudaEventCreateWithFlags
+0.0,31683,23,1377.5,904.0,600,3661,907.9,cudaStreamSynchronize
+0.0,22548,40,563.7,497.5,366,967,167.9,cudaEventDestroy
+0.0,14179,10,1417.9,1394.5,1223,1590,99.1,cudaEventRecord
+0.0,3781,1,3781.0,3781.0,3781,3781,0.0,cuProfilerStart
+

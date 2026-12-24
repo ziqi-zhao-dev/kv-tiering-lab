@@ -1,0 +1,4 @@
+Processing [/traces/w4_overlap_off_b1.sqlite] with [/opt/nvidia/nsight-systems-cli/2026.4.1/target-linux-x64/reports/nvtx_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+100.0,426973,26,16422.0,17064.0,10871,20353,2048.1,PushPop,CCCL:cub::DeviceScan::InclusiveScan
+

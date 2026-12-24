@@ -1,0 +1,4 @@
+Processing [/traces/w4_cg_off_b1.sqlite] with [/opt/nvidia/nsight-systems-cli/2026.4.1/target-linux-x64/reports/nvtx_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+100.0,431854,26,16609.8,15572.0,10062,38299,4932.5,PushPop,CCCL:cub::DeviceScan::InclusiveScan
+

@@ -1,0 +1,15 @@
+Processing [/traces/w4_overlap_off_b1.sqlite] with [/opt/nvidia/nsight-systems-cli/2026.4.1/target-linux-x64/reports/cuda_api_sum.py]... 
+Time (%),Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+99.1,547627220,94,5825821.5,9605.5,1853,128265606,14989749.7,cudaMemcpyAsync
+0.3,1669598,23,72591.2,72188.0,62492,97009,8219.9,cudaGraphLaunch
+0.3,1410463,436,3235.0,2810.5,1902,12110,1390.9,cudaLaunchKernelExC
+0.2,1148283,310,3704.1,3092.5,2214,24295,1814.8,cudaLaunchKernel
+0.0,231411,50,4628.2,5126.5,2426,17822,2573.4,cuLaunchKernelEx
+0.0,107534,1,107534.0,107534.0,107534,107534,0.0,cudaMalloc
+0.0,72682,339,214.4,174.0,72,1006,124.9,cuKernelGetName
+0.0,64724,29,2231.9,2129.0,623,4412,832.2,cudaStreamSynchronize
+0.0,24842,57,435.8,487.0,176,2273,310.5,cudaStreamIsCapturing
+0.0,22855,16,1428.4,534.0,381,10962,2585.5,cudaEventQuery
+0.0,14256,13,1096.6,539.0,350,4221,1237.2,cudaEventRecordWithFlags
+0.0,4426,1,4426.0,4426.0,4426,4426,0.0,cuProfilerStart
+
